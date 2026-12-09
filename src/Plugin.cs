@@ -43,6 +43,8 @@ public class Plugin : BaseUnityPlugin
       "When you teleport to a portal built on a vehicle, stay in the loading screen until that vehicle has finished loading (at most 60s), and arrive at the portal's current position and rotation. Without this Valheim can end the teleport before the deck exists and puts you on the ground or seabed under it.");
     var keepShipPortalLinks = Config.Bind("ValheimRAFT fixes", "KeepShipPortalLinks", true,
       "Only the game that owns a portal built on a vehicle writes that portal's rotation. ValheimRAFT 5.1.3 writes it on every player's game every frame, which makes each player's copy look newer than the server's, so the link the server sets never arrives: the portal on the vehicle stays 'Not connected' and you can teleport to it but not back. Also logs when a vehicle portal's link changes.");
+    var listMovedPortalsOnce = Config.Bind("ValheimRAFT fixes", "ListMovedPortalsOnce", true,
+      "When a portal moves into another area of the map, take it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, so a portal on a sailing vehicle is listed once for every area it passed through, and ValheimCommunityPatch's 'Fix Portal Connection Scan' pairs those copies with each other: the portal links to itself, shows as connected and teleports you back onto it. Portals are paired on the server, so this needs the bridge there.");
     var npsLeaveVehiclesAlone = Config.Bind("NetworkPerformanceSystem", "LeaveRaftVehiclesAlone", true,
       "Stop NetworkPerformanceSystem moving the ownership of ValheimRAFT vehicles and their pieces. ValheimRAFT hands them to the player at the wheel itself. Only has an effect where NetworkPerformanceSystem is installed (it arbitrates on the server).");
 
@@ -55,6 +57,7 @@ public class Plugin : BaseUnityPlugin
     Apply(harmony, typeof(StoredHullPatches), refuseOutdatedHull.Value);
     Apply(harmony, typeof(ShipPortalPatches), waitForVehicleOnPortal.Value);
     Apply(harmony, typeof(ShipPortalLinkPatch), keepShipPortalLinks.Value);
+    Apply(harmony, typeof(PortalListPatch), listMovedPortalsOnce.Value);
 
     if (!Chainloader.PluginInfos.ContainsKey(NpsGuid))
     {

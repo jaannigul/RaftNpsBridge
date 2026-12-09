@@ -13,6 +13,7 @@ by MidnightMods. Source and issues: https://github.com/jaannigul/RaftNpsBridge
 - Boats sinking into the ground and the player at the wheel being thrown off when they start steering.
 - Arriving through a portal built on a boat before the boat has loaded, and landing on the ground or seabed under it.
 - A portal built on a boat showing "Not connected": you could teleport to it but not back.
+- A portal built on a boat linking to itself after the boat sailed, so it teleported you back onto it.
 - The boat being handed to the wrong player when someone takes the wheel.
 - An error on dedicated servers whenever someone takes the wheel (ValheimRAFT issue #363).
 - An error when chests near a cannon load, which can leave the chest showing only part of its items.
@@ -31,7 +32,7 @@ after portals and when someone takes the wheel.
 ## Install
 
 Install it for **every player and on the server**. Any player's game can end up running a boat's physics, and the
-NetworkPerformanceSystem fix runs on the server.
+portal pairing and NetworkPerformanceSystem fixes run on the server.
 
 **With Thunderstore Mod Manager or r2modman:** Settings → *Import local mod* → choose the zip.
 If you copied an earlier version into `BepInEx/plugins/RaftNpsBridge` by hand, delete that folder first so it is not
@@ -60,6 +61,7 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 | `RefuseOutdatedStoredHull` | Builds a loading vehicle's hull from its pieces instead of loading the stored one, and afterwards refuses a stored hull that falls more than 1 m short of the hull built from the pieces, keeping the current one. |
 | `WaitForVehicleOnPortalArrival` | When you teleport to a portal built on a vehicle, you stay in the loading screen until the vehicle has finished loading (at most 60 s), then arrive at the portal's current position and rotation. Works with QuickTeleport. |
 | `KeepShipPortalLinks` | Only the game that owns a portal built on a vehicle writes its rotation. ValheimRAFT 5.1.3 writes it on every player's game every frame, which makes each player's copy look newer than the server's, so the link the server sets never arrives and the portal stays "Not connected". |
+| `ListMovedPortalsOnce` | When a portal moves into another area of the map, takes it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, so a portal on a sailing vehicle is listed once per area it passed through, and ValheimCommunityPatch's "Fix Portal Connection Scan" pairs those copies with each other: the portal links to itself. Needs the bridge on the server. A portal that already links to itself keeps that link until you rename it. |
 | `LeaveRaftVehiclesAlone` (NetworkPerformanceSystem section) | Makes NetworkPerformanceSystem treat ValheimRAFT vehicles and their pieces as player-controlled, so it leaves their ownership to ValheimRAFT. It only recognises vanilla ships otherwise. |
 
 ## What it logs
