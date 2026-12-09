@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+- New: `WaitForVehicleOnPortalArrival`. Teleporting to a portal built on a vehicle keeps you in the loading screen
+  until that vehicle has finished loading (at most 60 s) and puts you at the portal's current position and rotation.
+  Valheim, and QuickTeleport even sooner, could end the teleport before the deck existed and drop you on the ground or
+  seabed under it.
+- New: `KeepShipPortalLinks`. A portal built on a vehicle showed "Not connected" on players' games, so you could
+  teleport to it but not back. ValheimRAFT writes the portal's rotation on every player's game every frame, and
+  Valheim then treats that player's copy as newer than the link the server sends. Now only the portal's owner writes
+  it. Logs when a vehicle portal's link changes.
+- `WaitForPiecesAfterLoad` no longer lets ValheimRAFT save the hulls it builds while a loading vehicle's pieces are
+  still arriving. Such a hull covers only part of the vehicle, and on a large vehicle it can be the only one under the
+  255-triangle limit, so it replaced the complete stored hull that players without the bridge load. The hull built
+  from all the pieces is saved when the vehicle is released.
+
 ## 0.2.2
 
 - A loading vehicle stays frozen until a hull has been built from all of its pieces, not only until the pieces stop

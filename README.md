@@ -11,6 +11,8 @@ by MidnightMods. Source and issues: https://github.com/jaannigul/RaftNpsBridge
 
 - Boats shaking for many seconds, jumping vertically or shooting off after you log in or arrive by portal.
 - Boats sinking into the ground and the player at the wheel being thrown off when they start steering.
+- Arriving through a portal built on a boat before the boat has loaded, and landing on the ground or seabed under it.
+- A portal built on a boat showing "Not connected": you could teleport to it but not back.
 - The boat being handed to the wrong player when someone takes the wheel.
 - An error on dedicated servers whenever someone takes the wheel (ValheimRAFT issue #363).
 - An error when chests near a cannon load, which can leave the chest showing only part of its items.
@@ -52,23 +54,31 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 |---|---|
 | `VehicleOwnerUsesConnectionId` | Taking the wheel gives the vehicle, its pieces and its ram to the player's connection id. ValheimRAFT 5.1.3 uses the character id, which no connection matches, so the server hands the vehicle to whichever nearby player it checks first. |
 | `ServerSafeControlResponse` | On a dedicated server, runs the wheel handoff without the message code that throws there (ValheimRAFT issue #363). |
-| `WaitForPiecesAfterLoad` | Keeps a freshly loaded vehicle frozen until its pieces stop arriving (2 s quiet) and its hull has been built from all of them, at most 30 s, then recalculates its centre of mass. While it waits, the hull is built from the pieces instead of loading the one stored with the vehicle. |
+| `WaitForPiecesAfterLoad` | Keeps a freshly loaded vehicle frozen until its pieces stop arriving (2 s quiet) and its hull has been built from all of them, at most 30 s, then recalculates its centre of mass. While it waits, the hull is built from the pieces instead of loading the one stored with the vehicle, and hulls built while pieces are still arriving are not saved over the stored one. |
 | `CenterOfMassAfterHullRebuild` | Recalculates the centre of mass after every hull rebuild instead of only every 30 s. |
 | `IgnoreChestCallbacksToRemovedAmmoTracker` | Skips chest callbacks that reach a removed ammo tracker. Without this they throw while the chest loads. |
 | `RefuseOutdatedStoredHull` | Builds a loading vehicle's hull from its pieces instead of loading the stored one, and afterwards refuses a stored hull that falls more than 1 m short of the hull built from the pieces, keeping the current one. |
+| `WaitForVehicleOnPortalArrival` | When you teleport to a portal built on a vehicle, you stay in the loading screen until the vehicle has finished loading (at most 60 s), then arrive at the portal's current position and rotation. Works with QuickTeleport. |
+| `KeepShipPortalLinks` | Only the game that owns a portal built on a vehicle writes its rotation. ValheimRAFT 5.1.3 writes it on every player's game every frame, which makes each player's copy look newer than the server's, so the link the server sets never arrives and the portal stays "Not connected". |
 | `LeaveRaftVehiclesAlone` (NetworkPerformanceSystem section) | Makes NetworkPerformanceSystem treat ValheimRAFT vehicles and their pieces as player-controlled, so it leaves their ownership to ValheimRAFT. It only recognises vanilla ships otherwise. |
 
 ## What it logs
 
 - When a vehicle loads, how its stored hull compares with the hull built from its pieces (a warning when the stored
   one is out of date).
-- When it refuses or applies a stored hull.
+- When it refuses or applies a stored hull, and once per load when it skips saving hulls built while pieces are
+  still arriving.
 - When a loaded vehicle is released to physics, and its top speed in its first 5 s of physics (a warning above
   3 m/s).
+- When you teleport to a portal on a vehicle: when the wait starts, when the vehicle has loaded, or a warning when
+  it gave up after 60 s.
+- When a portal on a vehicle is linked or unlinked on your game, with its name and who owns it.
 
 ## Known limits
 
 - Players without the bridge still load an out-of-date stored hull. The bridge refuses it but cannot remove it.
+- A player without the bridge standing near a boat portal still overwrites its link on the server, so the portal can
+  stay unlinked for everyone until that player leaves.
 - ValheimRAFT attaches loose items that touch a boat (so things on deck ride along). A boat resting on the shore can
   pick up branches and stones lying there; pick them up to remove them.
 
