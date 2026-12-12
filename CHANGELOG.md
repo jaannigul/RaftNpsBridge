@@ -2,11 +2,14 @@
 
 ## 0.3.1
 
-- New: `ListMovedPortalsOnce`. A portal built on a vehicle could link to itself after the vehicle sailed: it showed
-  as connected and teleported you back onto it. Valheim files a moving portal under each new area of the map without
-  taking it out of the old ones, and ValheimCommunityPatch's 'Fix Portal Connection Scan' paired those copies with
-  each other. Now a portal is listed once, under the area it is in. Needs the bridge on the server. A portal that
-  already links to itself keeps that link until you rename it.
+- New: `ListMovedPortalsOnce`. Stops a portal built on a vehicle from multiplying. Valheim files a moving portal under
+  each new area of the map without taking it out of the old ones, and the world save writes the portal once for each
+  of those areas. After a server restart the vehicle carried that many portals in one spot, linked to each other, so
+  entering one teleported you back onto the vehicle, and the number grew with every restart. Before a restart,
+  ValheimCommunityPatch's 'Fix Portal Connection Scan' could also link the portal to itself. Now a portal is listed
+  once, under the area it is in. Needs the bridge on the server. Copies that already exist stay: once the server runs
+  0.3.1 and has been restarted, remove the extra ones with the hammer. A portal that already links to itself keeps
+  that link until you rename it.
 
 ## 0.3.0
 

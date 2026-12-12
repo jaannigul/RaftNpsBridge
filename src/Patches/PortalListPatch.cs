@@ -4,18 +4,21 @@ using HarmonyLib;
 namespace RaftNpsBridge.Patches;
 
 /// <summary>
-/// Valheim keeps every portal in ZDOMan.m_portalObjects, one list per sector, and pairs portals
-/// from those lists. It files a portal under its sector when the portal is created or an update
-/// for it arrives, but never takes it out of the sector it left. A portal on a moving vehicle is
-/// therefore listed under every sector it has passed through, and when it is destroyed only its
-/// current sector's entry is removed while its ZDO is reused for another object.
+/// Valheim keeps every portal in ZDOMan.m_portalObjects, one list per sector, and both pairs and
+/// saves portals from those lists. It files a portal under its sector when the portal is created
+/// or an update for it arrives, but never takes it out of the sector it left. A portal on a moving
+/// vehicle is therefore listed under every sector it has passed through, and when it is destroyed
+/// only its current sector's entry is removed while its ZDO is reused for another object.
 ///
-/// Valheim's own pairing never pairs a portal with itself, but ValheimCommunityPatch's
-/// 'Fix Portal Connection Scan' pairs the copies with each other: the portal links to itself,
-/// shows as connected and teleports you back onto it.
+/// The world save (ZDOMan.GetSaveClonePerChunk) writes a copy of every list entry, and loading
+/// turns each into a portal of its own: after a restart the vehicle carries one portal for every
+/// sector it was listed under, all in one spot and paired with each other, so entering one
+/// teleports you back onto the vehicle. Before a restart, ValheimCommunityPatch's
+/// 'Fix Portal Connection Scan', which pairs list entries in order, can also link the portal to
+/// itself.
 ///
-/// This moves a portal's entry when its sector changes, so each portal is listed once, under
-/// the sector it is in. Portal pairing runs on the server, so that is where this matters.
+/// This moves a portal's entry when its sector changes, so each portal is listed once, under the
+/// sector it is in. Portals are paired and saved on the server, so that is where this matters.
 /// </summary>
 [HarmonyPatch]
 internal static class PortalListPatch
