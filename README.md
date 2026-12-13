@@ -1,6 +1,6 @@
 # RaftNpsBridge
 
-Fixes for **ValheimRAFT 5.1.3** boats, especially large ones on dedicated servers, and a bridge that stops
+Fixes for **ValheimRAFT 5.1.4** boats, especially large ones on dedicated servers, and a bridge that stops
 **NetworkPerformanceSystem** from taking boats away from the player at the wheel. It patches both mods at runtime
 and does not replace either.
 
@@ -29,7 +29,7 @@ after portals and when someone takes the wheel.
 
 ## Requirements
 
-- ValheimRAFT **5.1.3**. Other versions may have changed the patched code: the log then says which fix is not applied.
+- ValheimRAFT **5.1.4** (5.1.3 works too). Other versions may have changed the patched code: the log then says which fix is not applied.
 - BepInExPack Valheim.
 - NetworkPerformanceSystem is optional. The bridge only patches it where it is installed.
 - FarLands is optional. The bridge only patches it where it is installed.
@@ -58,14 +58,14 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 
 | Setting | What it does |
 |---|---|
-| `VehicleOwnerUsesConnectionId` | Taking the wheel gives the vehicle, its pieces and its ram to the player's connection id. ValheimRAFT 5.1.3 uses the character id, which no connection matches, so the server hands the vehicle to whichever nearby player it checks first. |
+| `VehicleOwnerUsesConnectionId` | Taking the wheel gives the vehicle, its pieces and its ram to the player's connection id. ValheimRAFT 5.1.4 uses the character id, which no connection matches, so the server hands the vehicle to whichever nearby player it checks first. |
 | `ServerSafeControlResponse` | On a dedicated server, runs the wheel handoff without the message code that throws there (ValheimRAFT issue #363). |
 | `WaitForPiecesAfterLoad` | Keeps a freshly loaded vehicle frozen until its pieces stop arriving (2 s quiet) and its hull has been built from all of them, at most 30 s, then recalculates its centre of mass. While it waits, the hull is built from the pieces instead of loading the one stored with the vehicle, and hulls built while pieces are still arriving are not saved over the stored one. |
 | `CenterOfMassAfterHullRebuild` | Recalculates the centre of mass after every hull rebuild instead of only every 30 s. |
 | `IgnoreChestCallbacksToRemovedAmmoTracker` | Skips chest callbacks that reach a removed ammo tracker. Without this they throw while the chest loads. |
 | `RefuseOutdatedStoredHull` | Builds a loading vehicle's hull from its pieces instead of loading the stored one, and afterwards refuses a stored hull that falls more than 1 m short of the hull built from the pieces, keeping the current one. |
 | `WaitForVehicleOnPortalArrival` | When you teleport to a portal built on a vehicle, you stay in the loading screen until the vehicle has finished loading (at most 60 s), then arrive at the portal's current position and rotation. Works with QuickTeleport. |
-| `KeepShipPortalLinks` | Only the game that owns a portal built on a vehicle writes its rotation. ValheimRAFT 5.1.3 writes it on every player's game every frame, which makes each player's copy look newer than the server's, so the link the server sets never arrives and the portal stays "Not connected". |
+| `KeepShipPortalLinks` | Only the game that owns a portal built on a vehicle writes its rotation. ValheimRAFT 5.1.4 writes it on every player's game every frame, which makes each player's copy look newer than the server's, so the link the server sets never arrives and the portal stays "Not connected". |
 | `ListMovedPortalsOnce` | When a portal moves into another area of the map, takes it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, and the world save writes a portal once for every list it is in, so after a server restart a portal on a sailing vehicle came back as several portals in one spot, linked to each other. Needs the bridge on the server. Copies that already exist stay: remove them with the hammer once the server runs this and has been restarted. |
 | `OwnerDecidesAutoAnchor` | Only the game that owns a vehicle anchors it automatically when it finds nobody aboard, and not while a player holds the wheel. That game also ignores anchor requests from other players' games unless they come from the player at the wheel. ValheimRAFT runs the "nobody aboard" check on every game that has the vehicle loaded, and a nearby player's game that has just loaded a sailing vehicle has not counted anyone aboard yet, so it anchored the vehicle under the player steering it. |
 | `LeaveRaftVehiclesToTheGame` (FarLands section) | Keeps the pieces of ValheimRAFT vehicles out of FarLands' far buildings, so the game always draws them. FarLands places far pieces where their saved data says, and ValheimRAFT saves every piece of a vehicle at the vehicle's centre with the rotation it was built with. Copies FarLands already cached stay until you come near that place again or delete its `BepInEx/cache/FarLands/*.buildings.farlands` file with the game closed. |
