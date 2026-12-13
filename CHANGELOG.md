@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.2
+
+- New: `OwnerDecidesAutoAnchor`. A sailing vehicle no longer stops and drops its anchor when another player comes
+  near. ValheimRAFT anchors a vehicle when it finds nobody aboard, and every game that has the vehicle loaded runs
+  that check against its own list of players aboard. A nearby player's game that had just loaded the vehicle had not
+  counted anyone aboard yet, so it sent the anchor to the player steering. Now only the game that owns the vehicle
+  anchors it automatically, and not while a player holds the wheel. It also ignores anchor requests from other
+  players' games unless they come from the player at the wheel, so a vehicle is protected as soon as the player who
+  owns it (normally the one who last steered it) runs 0.3.2.
+- New: `LeaveRaftVehiclesToTheGame` (FarLands section). With FarLands, a ship in the distance was drawn as a heap of
+  misplaced, stretched pieces, the real pieces were hidden, and copies stayed where the ship had been. FarLands draws
+  far pieces where their saved data puts them, and ValheimRAFT saves every piece of a vehicle at the vehicle's centre
+  with the rotation it was built with. Now FarLands leaves the pieces of vehicles (and of swivels) to the game. Copies
+  FarLands already keeps in its cache stay until you come near that place again, or until you delete FarLands'
+  buildings cache (`BepInEx/cache/FarLands/*.buildings.farlands`) while the game is closed.
+
 ## 0.3.1
 
 - New: `ListMovedPortalsOnce`. Stops a portal built on a vehicle from multiplying. Valheim files a moving portal under

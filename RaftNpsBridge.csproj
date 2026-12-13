@@ -5,7 +5,7 @@
         <Nullable>enable</Nullable>
         <AssemblyName>RaftNpsBridge</AssemblyName>
         <RootNamespace>RaftNpsBridge</RootNamespace>
-        <Version>0.3.1</Version>
+        <Version>0.3.2</Version>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <DebugType>pdbonly</DebugType>
     </PropertyGroup>

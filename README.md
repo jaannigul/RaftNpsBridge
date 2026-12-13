@@ -15,10 +15,13 @@ by MidnightMods. Source and issues: https://github.com/jaannigul/RaftNpsBridge
 - A portal built on a boat showing "Not connected": you could teleport to it but not back.
 - A portal built on a boat multiplying with every server restart into a stack of portals in one spot, linked to each
   other, so it teleported you back onto the boat.
+- A boat stopping and dropping its anchor while you sail it, when another player comes near.
 - The boat being handed to the wrong player when someone takes the wheel.
 - An error on dedicated servers whenever someone takes the wheel (ValheimRAFT issue #363).
 - An error when chests near a cannon load, which can leave the chest showing only part of its items.
 - NetworkPerformanceSystem moving the boat to whichever nearby player has the lowest ping while someone is steering.
+- FarLands drawing a boat in the distance as a heap of misplaced, stretched pieces, and leaving copies where the boat
+  had been.
 
 The first two come from the hull ValheimRAFT stores with each boat. A hull part with more than 255 triangles cannot
 be saved, and a failed save keeps the previous one, so a boat that has grown keeps an old, smaller hull and loads it
@@ -29,6 +32,7 @@ after portals and when someone takes the wheel.
 - ValheimRAFT **5.1.3**. Other versions may have changed the patched code: the log then says which fix is not applied.
 - BepInExPack Valheim.
 - NetworkPerformanceSystem is optional. The bridge only patches it where it is installed.
+- FarLands is optional. The bridge only patches it where it is installed.
 
 ## Install
 
@@ -63,6 +67,8 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 | `WaitForVehicleOnPortalArrival` | When you teleport to a portal built on a vehicle, you stay in the loading screen until the vehicle has finished loading (at most 60 s), then arrive at the portal's current position and rotation. Works with QuickTeleport. |
 | `KeepShipPortalLinks` | Only the game that owns a portal built on a vehicle writes its rotation. ValheimRAFT 5.1.3 writes it on every player's game every frame, which makes each player's copy look newer than the server's, so the link the server sets never arrives and the portal stays "Not connected". |
 | `ListMovedPortalsOnce` | When a portal moves into another area of the map, takes it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, and the world save writes a portal once for every list it is in, so after a server restart a portal on a sailing vehicle came back as several portals in one spot, linked to each other. Needs the bridge on the server. Copies that already exist stay: remove them with the hammer once the server runs this and has been restarted. |
+| `OwnerDecidesAutoAnchor` | Only the game that owns a vehicle anchors it automatically when it finds nobody aboard, and not while a player holds the wheel. That game also ignores anchor requests from other players' games unless they come from the player at the wheel. ValheimRAFT runs the "nobody aboard" check on every game that has the vehicle loaded, and a nearby player's game that has just loaded a sailing vehicle has not counted anyone aboard yet, so it anchored the vehicle under the player steering it. |
+| `LeaveRaftVehiclesToTheGame` (FarLands section) | Keeps the pieces of ValheimRAFT vehicles out of FarLands' far buildings, so the game always draws them. FarLands places far pieces where their saved data says, and ValheimRAFT saves every piece of a vehicle at the vehicle's centre with the rotation it was built with. Copies FarLands already cached stay until you come near that place again or delete its `BepInEx/cache/FarLands/*.buildings.farlands` file with the game closed. |
 | `LeaveRaftVehiclesAlone` (NetworkPerformanceSystem section) | Makes NetworkPerformanceSystem treat ValheimRAFT vehicles and their pieces as player-controlled, so it leaves their ownership to ValheimRAFT. It only recognises vanilla ships otherwise. |
 
 ## What it logs
@@ -76,6 +82,8 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 - When you teleport to a portal on a vehicle: when the wait starts, when the vehicle has loaded, or a warning when
   it gave up after 60 s.
 - When a portal on a vehicle is linked or unlinked on your game, with its name and who owns it.
+- Once per vehicle, when your game found nobody aboard but did not anchor it, and when it ignored an anchor request
+  from another player's game.
 
 ## Known limits
 
