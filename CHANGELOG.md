@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.3
+
+- Fixed: teleporting to a portal on a vehicle could leave you in the portal animation for a minute, which looked
+  like forever. When your game has the portal somewhere its vehicle is not, the vehicle never loads there, and the
+  bridge waited the full 60 s for it. Now, once that area has loaded and the vehicle is still not loading there
+  10 s later, you go back to where you entered, with Valheim's "blocked portal" message.
+- New: `PortalsMoveWithTheirVehicle`. A portal built on a vehicle could stay behind in mid-air when another player
+  sailed the vehicle away, and teleports to it went there. A portal moves for everyone only on the game that owns
+  it, and Valheim gives a portal to whichever player is near the portal, not to the one sailing the vehicle. Now the
+  game that owns a vehicle also takes ownership of its portals, and a portal already left behind comes back to its
+  vehicle the next time that game has the vehicle loaded. Works when the player who owns the vehicle (normally the
+  one who last steered it) runs 0.3.3.
+- `ListMovedPortalsOnce` now also has the server tell players' games when a portal has left their area, so they drop
+  it. Valheim does this for every other object but not for portals, so once the server lists a moving portal only
+  where it is, a player who watched the vehicle leave would otherwise keep its portal in mid-air.
+
 ## 0.3.2
 
 - New: `OwnerDecidesAutoAnchor`. A sailing vehicle no longer stops and drops its anchor when another player comes

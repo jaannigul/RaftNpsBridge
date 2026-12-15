@@ -19,11 +19,21 @@ namespace RaftNpsBridge.Patches;
 /// reports the area around the target as not ready until the vehicle has finished loading and the
 /// portal sits on it. After <see cref="MaxWaitSeconds"/>, or when the portal is gone, it stops
 /// holding and Valheim decides.
+///
+/// This game's copy of a portal can say it is somewhere its vehicle is not: the portal was left
+/// behind there, or this game last had news of it there. Then the vehicle never loads around the
+/// target. Once the area has loaded and, <see cref="NotHereSeconds"/> later, the vehicle is still not
+/// loading there, the teleport takes the player back to where they entered, as Valheim does when a
+/// portal is blocked, instead of holding them for the full wait.
 /// </summary>
 [HarmonyPatch]
 internal static class ShipPortalPatches
 {
   private const float MaxWaitSeconds = 60f;
+
+  // After the area around the target has loaded: how long the vehicle gets to appear there, or, once
+  // it has finished loading, to have the portal on it.
+  private const float NotHereSeconds = 10f;
 
   // IsAreaReady calls this close to the target are the arrival check; others are left alone.
   private const float TargetRadiusMetres = 16f;
@@ -41,6 +51,9 @@ internal static class ShipPortalPatches
 
     // The vehicle has loaded, or the wait gave up: Valheim decides from here on.
     public bool IsReleased;
+
+    // When Valheim first found every object it knows of around the target loaded. Null until then.
+    public float? AreaReadyTime;
   }
 
   // Only the local player's teleport is tracked. Null means Valheim decides when it ends.
@@ -54,7 +67,9 @@ internal static class ShipPortalPatches
     Player __instance,
     bool ___m_teleporting,
     ref Vector3 ___m_teleportTargetPos,
-    ref Quaternion ___m_teleportTargetRot)
+    ref Quaternion ___m_teleportTargetRot,
+    Vector3 ___m_teleportFromPos,
+    Quaternion ___m_teleportFromRot)
   {
     if (__instance != Player.m_localPlayer) return;
 
@@ -101,6 +116,21 @@ internal static class ShipPortalPatches
       arrival.IsReleased = true;
       Plugin.Log.LogInfo($"Vehicle {vehicleId} has loaded after {now - arrival.StartTime:F1}s: arriving at its portal.");
     }
+    else if (arrival.AreaReadyTime is { } areaReadyTime && now - areaReadyTime >= NotHereSeconds && !IsVehicleLoading(vehicleId))
+    {
+      // Valheim's own way back when a portal is blocked: its from position, with its message. Without
+      // ValheimRAFT's target entry, ValheimRAFT does not put the player at the portal when the teleport
+      // ends, and this patch stops moving the target.
+      ___m_teleportTargetPos = ___m_teleportFromPos;
+      ___m_teleportTargetRot = ___m_teleportFromRot;
+      Teleport_Patch.m_teleportTarget.Remove(__instance);
+      _arrival = null;
+      __instance.Message(MessageHud.MessageType.Center, "$msg_portal_blocked");
+      Plugin.Log.LogWarning(
+        $"Vehicle {vehicleId} is not at its portal {portalId}: this game has the portal at {position:F0}, and {now - areaReadyTime:F0}s after " +
+        "that area loaded the vehicle was not loading there. The portal was left behind there, or this game's news of it is out of date. " +
+        "Sending you back to where you entered.");
+    }
     else if (now - arrival.StartTime >= MaxWaitSeconds)
     {
       arrival.IsReleased = true;
@@ -127,6 +157,7 @@ internal static class ShipPortalPatches
     if (player == null || !player.IsTeleporting()) return;
     if ((point - arrival.Target).sqrMagnitude > TargetRadiusMetres * TargetRadiusMetres) return;
 
+    arrival.AreaReadyTime ??= Time.time;
     __result = false;
   }
 
@@ -159,5 +190,17 @@ internal static class ShipPortalPatches
     if (portal == null || portal.GetComponentInParent<VehiclePiecesController>() != pieces) return false;
 
     return LoadSettlePatches.HasFinishedLoading(movement, pieces);
+  }
+
+  /// <summary>The vehicle exists in this game and has not finished loading.</summary>
+  private static bool IsVehicleLoading(int vehicleId)
+  {
+    if (!VehicleManager.VehicleInstances.TryGetValue(vehicleId, out var manager) || manager == null) return false;
+
+    var pieces = manager.PiecesController;
+    var movement = manager.MovementController;
+    if (pieces == null || movement == null) return true;
+
+    return !LoadSettlePatches.HasFinishedLoading(movement, pieces);
   }
 }

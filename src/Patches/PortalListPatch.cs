@@ -19,6 +19,11 @@ namespace RaftNpsBridge.Patches;
 ///
 /// This moves a portal's entry when its sector changes, so each portal is listed once, under the
 /// sector it is in. Portals are paired and saved on the server, so that is where this matters.
+///
+/// The server also stops sending a portal to players whose area it has left, once it is listed only
+/// where it is. Valheim tells their games so for every other object (ZDOMan.ZDOSectorInvalidated)
+/// but not for portals, so on the server this does that too. A player's game that is told moves the
+/// portal's entry out of every sector here as well, and drops the portal.
 /// </summary>
 [HarmonyPatch]
 internal static class PortalListPatch
@@ -62,5 +67,11 @@ internal static class PortalListPatch
 
     // Valheim marks the portal list for the next save when it files a portal under a new sector.
     zdoMan.SetDirtyPortals();
+
+    // For any other object, SetSector also has the server tell each player whose area the object has left, and their
+    // game drops it. Valheim skips that for portals. Without it, a player who saw the vehicle leave kept its portal
+    // where they last had news of it, in mid-air.
+    var net = ZNet.instance;
+    if (net != null && net.IsServer()) zdoMan.ZDOSectorInvalidated(__instance);
   }
 }
