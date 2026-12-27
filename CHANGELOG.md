@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- For ValheimRAFT 6.0.4 or newer. On an older ValheimRAFT the bridge does not load: keep 0.3.3 for 5.1.3 and 5.1.4.
+- Removed the fixes ValheimRAFT 6.0.4 now has itself: `VehicleOwnerUsesConnectionId`, `ServerSafeControlResponse`,
+  `IgnoreChestCallbacksToRemovedAmmoTracker`, `KeepShipPortalLinks` and `PortalsMoveWithTheirVehicle`. Their lines in
+  an existing config file no longer do anything. The last one could also trade a portal's ownership back and forth
+  with the server, which now moves boat portals itself.
+- `WaitForVehicleOnPortalArrival` now works with ValheimRAFT 6.0.4's own tracking of the vehicle. The teleport goes
+  where the vehicle is instead of where your game last had its portal, and you still stay in the loading screen until
+  the whole vehicle has loaded. Being sent back when the vehicle is not there did not work with 6.0.4: it showed the
+  "blocked portal" message and then left you where the vehicle was last known to be.
+
 ## 0.3.3
 
 - Fixed: teleporting to a portal on a vehicle could leave you in the portal animation for a minute, which looked

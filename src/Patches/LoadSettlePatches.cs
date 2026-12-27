@@ -141,9 +141,7 @@ internal static class LoadSettlePatches
   /// <summary>
   /// ValheimRAFT saves every hull it builds over the one stored with the vehicle, including the
   /// hulls built while a loading vehicle's pieces are still arriving. Such a hull covers only part
-  /// of the vehicle, and on a large vehicle it can be the only one small enough to save (255
-  /// triangles per part), so it replaces a complete stored hull that the full build cannot replace.
-  /// Players without the bridge then load the partial hull. This skips the save until the pieces
+  /// of the vehicle, and other players' games load it. This skips the save until the pieces
   /// have settled; if the last save was skipped, the vehicle's release saves the hull built from all
   /// of them.
   /// </summary>

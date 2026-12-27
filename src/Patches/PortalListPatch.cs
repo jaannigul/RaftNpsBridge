@@ -19,6 +19,9 @@ namespace RaftNpsBridge.Patches;
 ///
 /// This moves a portal's entry when its sector changes, so each portal is listed once, under the
 /// sector it is in. Portals are paired and saved on the server, so that is where this matters.
+/// ValheimRAFT 6.0.4 moves the entry when it moves a portal itself, and has the server clean the lists
+/// up at most every 30 s. A move that arrives from a player's game is still listed twice until then,
+/// and a world save in between writes the portal twice.
 ///
 /// The server also stops sending a portal to players whose area it has left, once it is listed only
 /// where it is. Valheim tells their games so for every other object (ZDOMan.ZDOSectorInvalidated)

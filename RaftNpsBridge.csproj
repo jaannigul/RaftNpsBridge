@@ -5,7 +5,7 @@
         <Nullable>enable</Nullable>
         <AssemblyName>RaftNpsBridge</AssemblyName>
         <RootNamespace>RaftNpsBridge</RootNamespace>
-        <Version>0.3.3</Version>
+        <Version>0.4.0</Version>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <DebugType>pdbonly</DebugType>
     </PropertyGroup>
@@ -14,7 +14,7 @@
         <!-- Game, Unity, BepInEx and Jotunn DLLs, filled from the local game install and mod profile. -->
         <ValheimLibs>$(MSBuildThisFileDirectory)..\ValheimMods\libs</ValheimLibs>
         <!-- The released ValheimRAFT build the patches target (copied from the mod profile). -->
-        <RaftLibs>$(MSBuildThisFileDirectory)deps\ValheimRAFT-5.1.3</RaftLibs>
+        <RaftLibs>$(MSBuildThisFileDirectory)deps\ValheimRAFT-6.0.4</RaftLibs>
     </PropertyGroup>
 
     <ItemGroup>
@@ -32,7 +32,7 @@
         <Reference Include="Jotunn"><HintPath>$(ValheimLibs)\Jotunn.dll</HintPath><Private>false</Private></Reference>
     </ItemGroup>
 
-    <ItemGroup Label="ValheimRAFT 5.1.3">
+    <ItemGroup Label="ValheimRAFT 6.0.4">
         <Reference Include="ValheimVehicles"><HintPath>$(RaftLibs)\ValheimVehicles.dll</HintPath><Private>false</Private></Reference>
         <Reference Include="Zolantris.Shared"><HintPath>$(RaftLibs)\Zolantris.Shared.dll</HintPath><Private>false</Private></Reference>
         <Reference Include="ZdoWatcher"><HintPath>$(RaftLibs)\ZdoWatcher.dll</HintPath><Private>false</Private></Reference>

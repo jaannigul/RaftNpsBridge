@@ -14,12 +14,13 @@ namespace RaftNpsBridge.Patches;
 /// <summary>
 /// ValheimRAFT stores a vehicle's hull in its ZDO and, in some cases, loads that stored hull instead
 /// of building one from the pieces: right after an owner change (VehiclePiecesController.RebuildBounds
-/// treats the geometry as unstable for 5 s, and in 5.1.3 the wheel handoff sets an owner that is never
-/// this peer), and on every game that does not own the vehicle.
-/// Saving fails when a hull part has more than 255 triangles, and a failed save leaves the previous
-/// stored hull in place. A vehicle that grew past that limit therefore keeps loading a hull from when
-/// it was smaller: parts of it lose their collision and sink into the ground, and players standing
-/// outside the old hull drop out of the onboard area, which also takes them off the wheel.
+/// treats the geometry as unstable for 5 s), and on every game that does not own the vehicle.
+/// Before 6.0.4, saving failed when a hull part had more than 255 triangles, and a failed save left the
+/// previous stored hull in place. A vehicle that grew past that limit under such a version can still
+/// carry a hull from when it was smaller, until its owner's game saves a new one: parts of it lose
+/// their collision and sink into the ground, and players standing outside the old hull drop out of the
+/// onboard area, which also takes them off the wheel. 6.0.4 simplifies each part to 255 triangles and
+/// keeps its outermost points, so its hulls reach as far as the vehicle does.
 ///
 /// When the vehicle loads, VehicleManager copies the stored hull's revision into
 /// vehicleConvexHullDataVersionHash, so IsConvexHullInitialized() is true before this game has any
