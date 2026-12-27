@@ -14,6 +14,7 @@ by MidnightMods. Source and issues: https://github.com/jaannigul/RaftNpsBridge
 - Arriving through a portal built on a boat before the boat has loaded, and landing on the ground or seabed under it.
 - A teleport to a boat that is not where your game has it, which could leave you in the air or the sea: you go back to
   where you entered instead.
+- ValheimRAFT's `vehicle move` command destroying your character on a long move, so that you had to restart the game.
 - A portal built on a boat coming back from a server restart as two portals in one spot, linked to each other, so it
   teleported you back onto the boat.
 - A boat stopping and dropping its anchor while you sail it, when another player comes near.
@@ -65,6 +66,7 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 | `CenterOfMassAfterHullRebuild` | Recalculates the centre of mass after every hull rebuild instead of only every 30 s. |
 | `RefuseOutdatedStoredHull` | Builds a loading vehicle's hull from its pieces instead of loading the stored one, and afterwards refuses a stored hull that falls more than 1 m short of the hull built from the pieces, keeping the current one. |
 | `WaitForVehicleOnPortalArrival` | When you teleport to a portal built on a vehicle, you stay in the loading screen until the vehicle has finished loading (at most 60 s), then arrive facing the way its portal faces now. ValheimRAFT holds you at the portal for at most 10 s and only until the first pieces are active, so on a large vehicle the deck can still be missing. If the vehicle is not where your game has it (10 s after that area has loaded it is not there), you go back to where you entered, as with a blocked portal. Works with QuickTeleport. |
+| `SafeVehicleMove` | Makes ValheimRAFT's `vehicle move <east> <up> <north>` command safe for the player who uses it. The vehicle moves at once and you follow through the normal teleport loading screen to the same place on deck, standing, not holding the wheel. The vehicle stays frozen until you have arrived. It is not moved while another player is aboard or while it is still loading; a message says so. ValheimRAFT waits up to 20 s and then moves you and the vehicle in separate steps, and on a long move the game could destroy your character between them. |
 | `ListMovedPortalsOnce` | When a portal moves into another area of the map, takes it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, and the world save writes a portal once for every list it is in, so after a server restart a portal on a sailing vehicle can come back as several portals in one spot, linked to each other. ValheimRAFT cleans the lists up at most every 30 s; this keeps them right in between. On the server it also tells players' games when a portal has left their area, as Valheim does for every other object, so they drop it instead of keeping it in mid-air where the vehicle was. Needs the bridge on the server. |
 | `OwnerDecidesAutoAnchor` | Only the game that owns a vehicle anchors it automatically when it finds nobody aboard, and not while a player holds the wheel. That game also ignores anchor requests from other players' games unless they come from the player at the wheel. ValheimRAFT runs the "nobody aboard" check on every game that has the vehicle loaded, and a nearby player's game that has just loaded a sailing vehicle has not counted anyone aboard yet, so it anchored the vehicle under the player steering it. |
 | `LeaveRaftVehiclesToTheGame` (FarLands section) | Keeps the pieces of ValheimRAFT vehicles out of FarLands' far buildings, so the game always draws them. FarLands places far pieces where their saved data says, and ValheimRAFT saves every piece of a vehicle at the vehicle's centre with the rotation it was built with. Copies FarLands already cached stay until you come near that place again or delete its `BepInEx/cache/FarLands/*.buildings.farlands` file with the game closed. |
@@ -78,8 +80,9 @@ its own and defaults to on. Each machine reads its own copy; the server does not
   still arriving.
 - When a loaded vehicle is released to physics, and its top speed in its first 5 s of physics (a warning above
   3 m/s).
-- When you teleport to a portal on a vehicle: when the wait starts, when the vehicle has loaded, or a warning when
+- When you teleport to a vehicle: when the wait starts, when the vehicle has loaded, or a warning when
   the vehicle was not there and you were sent back, or when it gave up after 60 s.
+- When you use `vehicle move`: where the vehicle goes from and to, when it is released, or why it was not moved.
 - Once per vehicle, when your game found nobody aboard but did not anchor it, and when it ignored an anchor request
   from another player's game.
 

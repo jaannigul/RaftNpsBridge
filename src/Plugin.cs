@@ -39,6 +39,8 @@ public class Plugin : BaseUnityPlugin
       "Build a loading vehicle's hull from its pieces instead of loading the hull stored with it, and afterwards refuse a stored hull that falls more than 1 m short of the hull built from the pieces. Before 6.0.4 ValheimRAFT could not save hulls with more than 255 triangles per part, so a vehicle that grew past that can still carry an old, smaller hull and load it after a portal or when someone takes the wheel: it jumps vertically, parts of it sink into the ground and the player at the wheel is thrown off. Also logs how the stored hull compares when the vehicle loads.");
     var waitForVehicleOnPortal = Config.Bind("ValheimRAFT fixes", "WaitForVehicleOnPortalArrival", true,
       "When you teleport to a portal built on a vehicle, stay in the loading screen until that vehicle has finished loading (at most 60s), and arrive facing the way its portal faces now. ValheimRAFT holds you at the portal for at most 10s and only until the first pieces are active, so on a large vehicle the deck can still be missing. If the vehicle is not where your game has it (10s after that area has loaded it is not there), you go back to where you entered, as with a blocked portal.");
+    var safeVehicleMove = Config.Bind("ValheimRAFT fixes", "SafeVehicleMove", true,
+      "Make ValheimRAFT's 'vehicle move' command safe for the player who uses it. ValheimRAFT waits up to 20s and then moves you and the vehicle in separate steps, and on a long move the game could destroy your character between them: no respawn, and errors until a restart. With this the vehicle moves at once and you follow through the normal teleport loading screen to the same place on deck, standing, not holding the wheel. The vehicle stays frozen until you have arrived. It is not moved while another player is aboard.");
     var listMovedPortalsOnce = Config.Bind("ValheimRAFT fixes", "ListMovedPortalsOnce", true,
       "When a portal moves into another area of the map, take it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, and the world save writes a portal once for every list it is in, so after a server restart a portal on a sailing vehicle can come back as several portals in one spot, linked to each other and teleporting you back onto the vehicle. ValheimRAFT cleans the lists up at most every 30s; this keeps them right in between. On the server this also tells players' games when a portal has left their area, as Valheim does for every other object, so they drop it instead of keeping it in mid-air where the vehicle was. Portals are listed and saved on the server, so this needs the bridge there.");
     var ownerDecidesAutoAnchor = Config.Bind("ValheimRAFT fixes", "OwnerDecidesAutoAnchor", true,
@@ -53,6 +55,7 @@ public class Plugin : BaseUnityPlugin
     Apply(harmony, typeof(CenterOfMassPatch), centerOfMass.Value);
     Apply(harmony, typeof(StoredHullPatches), refuseOutdatedHull.Value);
     Apply(harmony, typeof(ShipPortalPatches), waitForVehicleOnPortal.Value);
+    Apply(harmony, typeof(VehicleMovePatches), safeVehicleMove.Value);
     Apply(harmony, typeof(PortalListPatch), listMovedPortalsOnce.Value);
     Apply(harmony, typeof(AutoAnchorCheckPatch), ownerDecidesAutoAnchor.Value);
     Apply(harmony, typeof(AutoAnchorPatches), ownerDecidesAutoAnchor.Value);

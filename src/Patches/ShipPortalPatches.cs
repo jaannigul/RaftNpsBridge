@@ -78,13 +78,26 @@ internal static class ShipPortalPatches
   private static void TeleportToObject_Postfix(Player __0, ZDOID objectId, int parentVehicleId)
   {
     var player = __0;
+    if (player != null && player == Player.m_localPlayer) KeepAreaAroundPlayer(player);
+
     // Entering a portal again while the teleport runs also gets here.
     if (_arrival != null || parentVehicleId == 0) return;
     if (player == null || player != Player.m_localPlayer || !player.IsTeleporting()) return;
     if (!Teleport_Patch.m_teleportTarget.TryGetValue(player, out var portalId) || portalId != objectId) return;
 
     _arrival = new Arrival { PortalId = objectId, VehicleId = parentVehicleId, StartTime = Time.time };
-    Plugin.Log.LogInfo($"Teleporting to a portal on vehicle {parentVehicleId}: arrival waits until the vehicle has loaded (at most {MaxWaitSeconds:F0}s).");
+    Plugin.Log.LogInfo($"Teleporting to vehicle {parentVehicleId}: arrival waits until the vehicle has loaded (at most {MaxWaitSeconds:F0}s).");
+  }
+
+  /// <summary>
+  /// ValheimRAFT moves the area this game keeps loaded to the destination as soon as a teleport starts, but
+  /// the player stays where they are for its first 2 s. Valheim destroys what is outside that area, the
+  /// player's own character included, if it checks before the player's next update puts the area back. This
+  /// puts it back at once; the teleport moves the area together with the player.
+  /// </summary>
+  internal static void KeepAreaAroundPlayer(Player player)
+  {
+    ZNet.instance.SetReferencePosition(player.transform.position);
   }
 
   /// <summary>Runs each frame of the local player's teleport, before Valheim and other mods.</summary>
@@ -119,7 +132,7 @@ internal static class ShipPortalPatches
     if (hasFinishedLoading)
     {
       arrival.IsReleased = true;
-      Plugin.Log.LogInfo($"Vehicle {arrival.VehicleId} has loaded after {waited:F1}s: arriving at its portal.");
+      Plugin.Log.LogInfo($"Vehicle {arrival.VehicleId} has loaded after {waited:F1}s: arriving on it.");
     }
     else if (!isVehicleHere && StopRaftTracking != null &&
              (hasTimedOut || now - arrival.AreaReadyTime >= NotHereSeconds))

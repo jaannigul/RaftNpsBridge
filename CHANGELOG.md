@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1
+
+- New: `SafeVehicleMove`. ValheimRAFT's `vehicle move` command could destroy the character of the player who used it
+  on a long move: the ship arrived, but there was no respawn and the game logged errors until it was restarted.
+  ValheimRAFT waits up to 20 s for the destination and then moves the ship and the player in separate steps, and the
+  game removes a player who is saved in one place and shown in another. Now the ship moves at once, and you follow
+  through the normal teleport loading screen to the same place on deck. You arrive standing, not holding the wheel,
+  and the ship stays frozen until you are there. It is not moved while another player is aboard or while it is still
+  loading. Works for the player who has 0.4.1; the server does not need it for this.
+- The same could in theory happen in the first frame of a teleport to a portal on a vehicle.
+  `WaitForVehicleOnPortalArrival` now prevents that too.
+
 ## 0.4.0
 
 - For ValheimRAFT 6.0.4 or newer. On an older ValheimRAFT the bridge does not load: keep 0.3.3 for 5.1.3 and 5.1.4.

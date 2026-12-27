@@ -5,9 +5,12 @@
         <Nullable>enable</Nullable>
         <AssemblyName>RaftNpsBridge</AssemblyName>
         <RootNamespace>RaftNpsBridge</RootNamespace>
-        <Version>0.4.0</Version>
+        <Version>0.4.1</Version>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <DebugType>pdbonly</DebugType>
+        <!-- MSBuild looks for references among the project's files before it looks at a HintPath, so a DLL of
+             another ValheimRAFT version under deps would be used instead of the one RaftLibs names. -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);deps\**</DefaultItemExcludes>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -16,10 +19,6 @@
         <!-- The released ValheimRAFT build the patches target (copied from the mod profile). -->
         <RaftLibs>$(MSBuildThisFileDirectory)deps\ValheimRAFT-6.0.4</RaftLibs>
     </PropertyGroup>
-
-    <ItemGroup>
-        <Compile Remove="deps\**" />
-    </ItemGroup>
 
     <ItemGroup Label="Game and BepInEx">
         <Reference Include="assembly_valheim"><HintPath>$(ValheimLibs)\assembly_valheim.dll</HintPath><Private>false</Private></Reference>
