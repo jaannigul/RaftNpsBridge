@@ -9,6 +9,8 @@ by MidnightMods. Source and issues: https://github.com/jaannigul/RaftNpsBridge
 
 ## What it fixes
 
+- New building pieces, on a boat or on land near one, disappearing after you log out, and changes to chests and other
+  things not being saved, because the boats nearby fill your upload.
 - Boats shaking for many seconds, jumping vertically or shooting off after you log in or arrive by portal.
 - Boats sinking into the ground and the player at the wheel being thrown off when they start steering.
 - Arriving through a portal built on a boat before the boat has loaded, and landing on the ground or seabed under it.
@@ -22,9 +24,9 @@ by MidnightMods. Source and issues: https://github.com/jaannigul/RaftNpsBridge
 - FarLands drawing a boat in the distance as a heap of misplaced, stretched pieces, and leaving copies where the boat
   had been.
 
-The first two come from the hull a boat uses while it loads: one built from only part of its pieces, or an old one
-stored with the boat. Before 6.0.4 ValheimRAFT could not save a hull part with more than 255 triangles and kept the
-previous one, so a boat that grew under an older version can still carry an old, smaller hull.
+The shaking and the sinking come from the hull a boat uses while it loads: one built from only part of its pieces, or
+an old one stored with the boat. Before 6.0.4 ValheimRAFT could not save a hull part with more than 255 triangles and
+kept the previous one, so a boat that grew under an older version can still carry an old, smaller hull.
 
 ValheimRAFT 6.0.4 fixes several things itself that earlier versions of this mod fixed: boats handed to the wrong
 player at the wheel, the dedicated server error when someone takes it (issue #363), the chest error near cannons, boat
@@ -69,6 +71,7 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 | `SafeVehicleMove` | Makes ValheimRAFT's `vehicle move <east> <up> <north>` command safe for the player who uses it. The vehicle moves at once and you follow through the normal teleport loading screen to the same place on deck, standing, not holding the wheel. The vehicle stays frozen until you have arrived. It is not moved while another player is aboard or while it is still loading; a message says so. ValheimRAFT waits up to 20 s and then moves you and the vehicle in separate steps, and on a long move the game could destroy your character between them. |
 | `ListMovedPortalsOnce` | When a portal moves into another area of the map, takes it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, and the world save writes a portal once for every list it is in, so after a server restart a portal on a sailing vehicle can come back as several portals in one spot, linked to each other. ValheimRAFT cleans the lists up at most every 30 s; this keeps them right in between. On the server it also tells players' games when a portal has left their area, as Valheim does for every other object, so they drop it instead of keeping it in mid-air where the vehicle was. Needs the bridge on the server. |
 | `OwnerDecidesAutoAnchor` | Only the game that owns a vehicle anchors it automatically when it finds nobody aboard, and not while a player holds the wheel. That game also ignores anchor requests from other players' games unless they come from the player at the wheel. ValheimRAFT runs the "nobody aboard" check on every game that has the vehicle loaded, and a nearby player's game that has just loaded a sailing vehicle has not counted anyone aboard yet, so it anchored the vehicle under the player steering it. |
+| `VehiclesLeaveUploadRoom` | Keeps loaded vehicles from filling your upload. ValheimRAFT changes a loaded vehicle nearly every frame, each change is sent whole with the vehicle's hull in it (up to about 3 KB), and the game sends vehicles before anything you build or change. With a few vehicles nearby, the rest could wait for as long as you were there, and the game drops what still waits when you log out. With this new pieces go out before vehicles, other changes get their turn, and a vehicle that nobody steers and that moves slower than 0.5 m/s is sent at most 5 times a second. A vehicle someone steers is sent as often as there is room for. |
 | `LeaveRaftVehiclesToTheGame` (FarLands section) | Keeps the pieces of ValheimRAFT vehicles out of FarLands' far buildings, so the game always draws them. FarLands places far pieces where their saved data says, and ValheimRAFT saves every piece of a vehicle at the vehicle's centre with the rotation it was built with. Copies FarLands already cached stay until you come near that place again or delete its `BepInEx/cache/FarLands/*.buildings.farlands` file with the game closed. |
 | `LeaveRaftVehiclesAlone` (NetworkPerformanceSystem section) | Makes NetworkPerformanceSystem treat ValheimRAFT vehicles and their pieces as player-controlled, so it leaves their ownership to ValheimRAFT. It only recognises vanilla ships otherwise. |
 
@@ -88,6 +91,8 @@ its own and defaults to on. Each machine reads its own copy; the server does not
 
 ## Known limits
 
+- `VehiclesLeaveUploadRoom` protects what is built by a player who has the bridge. Players without it can still lose
+  what they build near vehicles. Pieces that were lost before cannot be brought back: the server never had them.
 - Players without the bridge still load an out-of-date stored hull, until the game that owns the boat saves a new one.
 - ValheimRAFT attaches loose items that touch a boat (so things on deck ride along). A boat resting on the shore can
   pick up branches and stones lying there; pick them up to remove them.

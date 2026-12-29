@@ -5,7 +5,7 @@
         <Nullable>enable</Nullable>
         <AssemblyName>RaftNpsBridge</AssemblyName>
         <RootNamespace>RaftNpsBridge</RootNamespace>
-        <Version>0.4.1</Version>
+        <Version>0.4.2</Version>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <DebugType>pdbonly</DebugType>
         <!-- MSBuild looks for references among the project's files before it looks at a HintPath, so a DLL of

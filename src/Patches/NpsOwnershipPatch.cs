@@ -53,7 +53,7 @@ internal static class NpsOwnershipPatch
     }
   }
 
-  private static bool IsVehiclePrefab(int prefabHash)
+  internal static bool IsVehiclePrefab(int prefabHash)
   {
     if (IsVehiclePrefabByHash.TryGetValue(prefabHash, out var cached)) return cached;
     if (ZNetScene.instance == null) return false;

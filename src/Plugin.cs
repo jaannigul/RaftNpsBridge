@@ -45,6 +45,8 @@ public class Plugin : BaseUnityPlugin
       "When a portal moves into another area of the map, take it out of the server's portal list for the area it left. Valheim only adds it to the new area's list, and the world save writes a portal once for every list it is in, so after a server restart a portal on a sailing vehicle can come back as several portals in one spot, linked to each other and teleporting you back onto the vehicle. ValheimRAFT cleans the lists up at most every 30s; this keeps them right in between. On the server this also tells players' games when a portal has left their area, as Valheim does for every other object, so they drop it instead of keeping it in mid-air where the vehicle was. Portals are listed and saved on the server, so this needs the bridge there.");
     var ownerDecidesAutoAnchor = Config.Bind("ValheimRAFT fixes", "OwnerDecidesAutoAnchor", true,
       "Only the game that owns a vehicle anchors it automatically when it finds nobody aboard, and not while a player holds the wheel. That game also ignores anchor requests from other players' games unless they come from the player at the wheel. ValheimRAFT runs its 'nobody aboard' check on every game that has the vehicle loaded, and a nearby player's game that has just loaded a sailing vehicle has not counted anyone aboard yet, so the vehicle stopped and anchored under the player steering it. Protects a vehicle when the game that owns it (normally the player who last steered it) has the bridge.");
+    var vehiclesLeaveUploadRoom = Config.Bind("ValheimRAFT fixes", "VehiclesLeaveUploadRoom", true,
+      "Keep loaded vehicles from filling your upload, so that what you build is saved. ValheimRAFT changes a loaded vehicle nearly every frame, each change is sent whole with the vehicle's hull in it, and the game sends vehicles before anything you build or change. With a few vehicles nearby, new pieces and chest contents could never reach the server and were gone after you logged out. With this new pieces go out before vehicles, other changes get their turn, and a vehicle that nobody steers and that hardly moves is sent at most 5 times a second. Works for the player who has the bridge.");
     var farLandsSkipVehicles = Config.Bind("FarLands", "LeaveRaftVehiclesToTheGame", true,
       "Keep the pieces of ValheimRAFT vehicles out of FarLands' far buildings, so the game always draws them. FarLands places far pieces where their saved data says, and ValheimRAFT saves every piece of a vehicle at the vehicle's centre with the rotation it was built with, so FarLands drew a ship as a heap of misplaced, stretched pieces, hid the real ones, and kept copies where the ship had been. Only has an effect where FarLands is installed.");
     var npsLeaveVehiclesAlone = Config.Bind("NetworkPerformanceSystem", "LeaveRaftVehiclesAlone", true,
@@ -59,6 +61,7 @@ public class Plugin : BaseUnityPlugin
     Apply(harmony, typeof(PortalListPatch), listMovedPortalsOnce.Value);
     Apply(harmony, typeof(AutoAnchorCheckPatch), ownerDecidesAutoAnchor.Value);
     Apply(harmony, typeof(AutoAnchorPatches), ownerDecidesAutoAnchor.Value);
+    Apply(harmony, typeof(VehicleUploadPatches), vehiclesLeaveUploadRoom.Value);
 
     if (!Chainloader.PluginInfos.ContainsKey(FarLandsGuid))
     {

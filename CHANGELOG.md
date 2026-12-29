@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2
+
+- New: `VehiclesLeaveUploadRoom`. With a few ValheimRAFT vehicles nearby, nothing you built was saved: every new
+  piece, on a vehicle or on land, was gone after you logged out, and changes to chests could be lost the same way.
+  ValheimRAFT changes a loaded vehicle nearly every frame, and the game sends vehicles, with their whole hull, before
+  anything else you change. That filled the upload, so the rest waited and was dropped when you logged out. Now new
+  pieces go out before vehicles, other changes get their turn, and a vehicle that nobody steers and that hardly moves
+  is sent at most 5 times a second. Works for the player who has 0.4.2; the server does not need it for this. Pieces
+  already lost cannot be brought back, because the server never had them.
+
 ## 0.4.1
 
 - New: `SafeVehicleMove`. ValheimRAFT's `vehicle move` command could destroy the character of the player who used it
